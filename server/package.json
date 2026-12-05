@@ -1,0 +1,1 @@
+{"name":"cafe-in-server","type":"module","private":true,"scripts":{"start":"node src/server.js","dev":"node --watch src/server.js","test":"node --test"},"dependencies":{"express":"^4.21.2","cors":"^2.8.5","dotenv":"^16.4.7","@supabase/supabase-js":"^2.49.0"}}

@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {aggregate,validReview} from './service.js';
+test('average excludes unrated axes',()=>{assert.deepEqual(aggregate([{scores:[5,0,3,0,0],tags:['a'],comment:''},{scores:[3,4,0,0,0],tags:['a'],comment:'ok'}]),{scores:[4,4,3,0,0],tags:{a:2},count:2,comments:['ok']})});test('invalid rating rejected',()=>assert.equal(validReview({scores:[6,0,0,0,0],tags:[],comment:''}),false));

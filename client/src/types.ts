@@ -1,0 +1,2 @@
+export type Cafe = {id:number;latitude?:number;longitude?:number;summary?:{scores:number[];tags:Record<string,number>;count:number;comments:string[]};name:string;address:string;category:string;quiet:boolean;wifi:boolean;outlets:boolean;longStay:boolean;likes:number;description:string};
+export type Submission = {id:string;name:string;address:string;category:string;description:string;status:'pending'|'approved'|'rejected'};

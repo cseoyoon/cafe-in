@@ -1,12 +1,60 @@
 import {useState,useEffect} from 'react';import type {FormEvent} from 'react';import {cafes as demoCafes} from './data';import {api,configured,supabase} from './api';import Admin,{statusLabel} from './Admin';import {useStored} from './storage';import type {Cafe,Submission} from './types';import KakaoMap from './KakaoMap';
 const purposes=['혼자 공부','노트북 작업','팀플 및 스터디','독서 및 개인 시간'];const axes=['집중 환경','작업 편의성','좌석 편안함','장시간 체류','가격 만족도'];const purposeNotes=['조용하고 집중하기 좋은 공간','콘센트와 Wi-Fi가 편리한 공간','대화가 가능하고 테이블이 넓은 공간','편안하게 오래 머무를 수 있는 공간'];const keywords=['조용해요','집중하기 좋아요','콘센트가 많아요','Wi-Fi가 빨라요','좌석이 편안해요','팀플하기 좋아요','오래 머무르기 좋아요','인테리어가 예뻐요','커피가 맛있어요','가격이 합리적이에요','혼자 방문하기 좋아요','테이블이 넓어요'];const edits=['시험 기간, 나만의 아지트','콘센트 걱정 없는 오후','커피 한 잔으로 보내는 세 시간','아주대 골목의 숨은 공간'];const photos=['hero','study','coffee','shelf','focus','work'];const photo=(i:number)=>`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${String(i%6+1).padStart(2,"0")}.jpg`;const pos=(id:number):[number,number]=>[37.2805+(id%3)*.002,127.044+(id%2)*.003+id*.0005];type Review={scores:number[];tags:string[];comment:string};
+
+const magazineArticles = [
+  {
+    category: 'THE FOCUS EDIT',
+    subtitle: '시험을 앞둔 당신에게 필요한 조용한 공간',
+    image: '03',
+    intro: '시험 기간이 다가오면 익숙한 도서관 대신 조금은 다른 공간에서 공부하고 싶어집니다. 따뜻한 커피 한 잔과 적당한 고요함이 있는 공간. 오늘은 아주대 주변에서 나만의 공부 아지트가 되어줄 카페를 소개합니다.',
+    heading: '집중할 수 있는 공간의 조건',
+    body: '공부하기 좋은 카페를 고를 때는 인테리어만큼이나 소음과 좌석 환경이 중요합니다. 책과 노트북을 함께 펼칠 수 있는 테이블, 편안한 의자, 안정적인 와이파이가 갖춰져 있다면 공부에 더욱 집중할 수 있습니다.',
+    tip: '비교적 한산한 시간에 방문하고, 장시간 머무를 예정이라면 매장의 이용 안내를 먼저 확인해 보세요.',
+    picks: ['레씨', '조희탁커피', '유메야 아주대점']
+  },
+  {
+    category: 'WORK & STUDY',
+    subtitle: '노트북 하나로 완성하는 나만의 작업실',
+    image: '02',
+    intro: '과제 마감이 가까워지는 오후, 노트북을 챙겨 카페로 향합니다. 커피를 주문하고 자리에 앉았는데 배터리가 얼마 남지 않았다면? 노트북 작업을 위한 카페는 조금 다른 기준으로 선택해야 합니다.',
+    heading: '콘센트부터 테이블까지',
+    body: '콘센트와 와이파이는 노트북 작업에 중요한 요소입니다. 화면을 보기 편한 조명과 충분한 테이블 공간도 작업 환경에 영향을 줍니다. 오랜 시간 앉아 있어야 한다면 좌석의 편안함도 함께 고려해 보세요.',
+    tip: '콘센트가 있는 카페라도 모든 좌석에서 이용할 수 있는 것은 아니므로 방문 시 확인하는 것이 좋습니다.',
+    picks: ['조희탁커피', '유메야 아주대점', '레씨']
+  },
+  {
+    category: 'LONG STAY',
+    subtitle: '조금 느리게 흘러가는 카페에서의 시간',
+    image: '04',
+    intro: '수업과 수업 사이, 혹은 모든 일정이 끝난 오후. 서둘러 자리를 떠나기보다 커피를 마시며 책을 읽고 밀린 과제를 정리하고 싶은 날이 있습니다. 그런 날을 위한 여유로운 공간을 소개합니다.',
+    heading: '오래 머물고 싶은 공간',
+    body: '장시간 체류하기 좋은 카페는 편안한 좌석과 적당한 소음, 여유로운 분위기를 갖춘 곳입니다. 자신의 공부 방식과 예상 체류 시간에 맞는 공간을 선택하면 카페에서 보내는 시간이 더욱 만족스러워집니다.',
+    tip: '혼잡한 시간에는 장시간 좌석 이용을 피하고, 매장의 이용 시간과 추가 주문 안내를 존중해 주세요.',
+    picks: ['포푸리리프', '레씨', '조희탁커피']
+  },
+  {
+    category: 'LOCAL PICK',
+    subtitle: '익숙한 대학가에서 발견하는 새로운 취향',
+    image: '06',
+    intro: '매일 지나치는 아주대 주변 골목에는 저마다의 개성을 가진 작은 카페들이 있습니다. 식물과 소품으로 채워진 공간부터 맛있는 디저트와 커피를 즐길 수 있는 곳까지, 익숙한 일상 속 새로운 공간을 발견해 보세요.',
+    heading: '공부하지 않아도 좋은 하루',
+    body: '모든 카페가 노트북 작업에 적합할 필요는 없습니다. 조용히 책을 읽거나 친구와 이야기를 나누고, 잠시 혼자만의 시간을 보내기 좋은 공간도 있습니다. 오늘의 기분과 목적에 따라 새로운 카페를 선택해 보세요.',
+    tip: '노트북 사용이 제한된 카페도 있으니 방문 목적에 맞는 공간인지 확인해 주세요.',
+    picks: ['카페꼬소', '카페 도해', '카페 쿠츠']
+  }
+];
+
 function Photo({i}:{i:number}){return <div className="photo" style={{backgroundImage:`url(${photo(i)})`}}/>}function Icon({name}:{name:string}){const paths:Record<string,string>={search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',user:'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10 M3 22v-2a9 7 0 0 1 18 0v2Z',book:'M12 5v16 M2 3q5-2 10 2 5-4 10-2v16q-5-2-10 2-5-4-10-2Z',laptop:'M4 3h16v14H4z M4 17l-3 4h22l-3-4',group:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M5 21v-3a7 7 0 0 1 14 0v3 M3 5a3 3 0 0 0 0 6 M21 5a3 3 0 0 1 0 6 M1 19v-3 M23 19v-3',coffee:'M3 8h15v7a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z M18 9h2a3 3 0 0 1 0 6h-2 M7 5V1 M12 5V1',wifi:'M2 8q10-10 20 0 M5 12q7-7 14 0 M8 16q4-4 8 0 M12 20h.1',plug:'M8 2v6 M16 2v6 M5 8h14v3a7 7 0 0 1-7 7v4',sound:'M3 9h4l5-5v16l-5-5H3z M16 8q5 4 0 8 M19 4q8 8 0 16',clock:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 6v6l4 2',pin:'M12 22S4 13 4 9a8 8 0 0 1 16 0c0 4-8 13-8 13Z M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};return <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]||paths.coffee}/></svg>}
 function Radar({values}:{values:number[]}){const point=(i:number,v:number)=>`${160+Math.sin(i*2*Math.PI/5)*85*v/5},${125-Math.cos(i*2*Math.PI/5)*85*v/5}`;return <svg viewBox="0 0 320 260" className="radar" role="img" aria-label="카공 적합도 차트">{[1,2,3,4,5].map(v=><polygon key={v} points={axes.map((_,i)=>point(i,v)).join(' ')} fill="none" stroke="#cdd1bf"/>)}{axes.map((_,i)=><line key={i} x1="160" y1="125" x2={point(i,5).split(',')[0]} y2={point(i,5).split(',')[1]} stroke="#cdd1bf"/>)}{values.every(v=>v>0)&&<polygon points={values.map((v,i)=>point(i,v)).join(' ')} fill="#a5b28a" fillOpacity=".45" stroke="#52643e" strokeWidth="2"/>}{values.map((v,i)=>v>0&&<circle key={i} cx={point(i,v).split(',')[0]} cy={point(i,v).split(',')[1]} r="4" fill="#52643e"/>)}{axes.map((p,i)=><text key={p} x={[160,270,240,80,50][i]} y={[20,92,215,215,92][i]} textAnchor="middle" fontSize="12" fill="currentColor">{p}<tspan x={[160,270,240,80,50][i]} dy="16">{values[i]?values[i].toFixed(1):'—'}</tspan></text>)}</svg>}
 function translateError(s:string){return ({'Invalid login credentials':'이메일 또는 비밀번호를 확인해 주세요.','email rate limit exceeded':'이메일 발송 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.','Email not confirmed':'이메일 인증을 완료해 주세요.','User already registered':'이미 가입된 이메일입니다.'} as Record<string,string>)[s]??s;}
 export default function App(){const [cafes,setCafes]=useState<Cafe[]>(configured?[]:demoCafes);const [profile,setProfile]=useState<any>(null);const [recover,setRecover]=useState(false);const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [nickname,setNickname]=useState('');const [page,setPage]=useState('home');
+const [magazineIndex,setMagazineIndex]=useState<number|null>(null);
+
 const [myTab,setMyTab]=useState('profile');const [purpose,setPurpose]=useState('전체');const [duration,setDuration]=useState('전체');const [query,setQuery]=useState('');const [liked,setLiked]=useStored<number[]>('cafe-in.likes',[]);const [submissions,setSubmissions]=useStored<Submission[]>('cafe-in.submissions',[]);const [reviews,setReviews]=useStored<Record<number,Review>>('cafe-in.reviews.olive.v1',{});const [detail,setDetail]=useState<Cafe|null>(null);const [selected,setSelected]=useState<number|null>(null);const [editingReview,setEditingReview]=useState(false);
 const [reviewBusy,setReviewBusy]=useState(false);
-const [scores,setScores]=useState([0,0,0,0,0]);const [tags,setTags]=useState<string[]>([]);const [comment,setComment]=useState('');const [notice,setNotice]=useState('');const [form,setForm]=useState({name:'',address:'',category:'혼자 공부',description:''});const refresh=async()=>{if(!configured)return;setCafes(await api('/cafes'));};const loadUser=async()=>{try{const p=await api('/auth/me');setProfile(p);setNickname(p.name);const m=await api('/me');setLiked(m.likes);setReviews(m.reviews);setSubmissions(m.submissions);}catch{setProfile(null);setLiked([]);setReviews({});setSubmissions([]);}};useEffect(()=>{if(!supabase)return;refresh().catch(e=>setNotice(e.message));const {data}=supabase.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){setRecover(true);setPage('login');}setTimeout(()=>{void loadUser()},0)});return ()=>data.subscription.unsubscribe();},[]);const perform=async(f:()=>Promise<void>)=>{try{await f()}catch(e){setNotice(translateError(e instanceof Error?e.message:String(e)))}};const go=(p:string)=>{setPage(p);if(p==='notifications'&&configured&&profile)void loadUser();setDetail(null);setNotice('');window.scrollTo(0,0)};const resetReview=()=>{
+const [scores,setScores]=useState([0,0,0,0,0]);const [tags,setTags]=useState<string[]>([]);const [comment,setComment]=useState('');const [notice,setNotice]=useState('');const [form,setForm]=useState({name:'',address:'',category:'혼자 공부',description:''});const refresh=async()=>{if(!configured)return;setCafes(await api('/cafes'));};const loadUser=async()=>{try{const p=await api('/auth/me');setProfile(p);setNickname(p.name);const m=await api('/me');setLiked(m.likes);setReviews(m.reviews);setSubmissions(m.submissions);}catch{setProfile(null);setLiked([]);setReviews({});setSubmissions([]);}};useEffect(()=>{if(!supabase)return;refresh().catch(e=>setNotice(e.message));const {data}=supabase.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){setRecover(true);setPage('login');}setTimeout(()=>{void loadUser()},0)});return ()=>data.subscription.unsubscribe();},[]);const perform=async(f:()=>Promise<void>)=>{try{await f()}catch(e){setNotice(translateError(e instanceof Error?e.message:String(e)))}};const go=(p:string)=>{
+if(p==='magazine')setMagazineIndex(null);
+setPage(p);if(p==='notifications'&&configured&&profile)void loadUser();setDetail(null);setNotice('');window.scrollTo(0,0)};const resetReview=()=>{
     setScores([0,0,0,0,0]);
     setTags([]);
     setComment('');
@@ -214,7 +262,96 @@ return <><header><div className="utilities"><button aria-label="검색" onClick=
         </div>
     </>}
     <p role="status">{notice}</p>
-</section></div></section>:<>{page==='home'&&<><section className="hero"><div className="hero-copy"><span className="eyebrow">LOCAL STUDY CAFE GUIDE</span><h1>집중이 필요한 순간,<br/>나만의 공간<span>.</span></h1><p>아주대학교 주변의 숨은 개인 카페를 발견하세요.<br/>사람들의 경험을 바탕으로 나에게 맞는<br/>카공 공간을 찾아보세요.</p><button className="primary" onClick={()=>explore('전체')}>카페 둘러보기 →</button></div><div className="collage"><img className="hero-main" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-03.jpg" alt="카페 내부 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-02.jpg" alt="카페 공간 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-01.jpg" alt="커피 참고 이미지"/><img className="shelf" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-06.jpg" alt="카페 입구 참고 이미지"/></div></section><div className="homegrid"><div><section className="purpose-section"><h2>오늘, 어떤 카공 공간이 필요하신가요?</h2><div className="purpose-grid">{purposes.map((p,i)=><button key={p} onClick={()=>explore(p)}><Icon name={['book','laptop','group','coffee'][i]}/><strong>{p}</strong><small>{purposeNotes[i]}</small></button>)}</div></section><section className="magazine-section"><div className="sectionhead"><h2><Icon name="book"/> 카공 매거진</h2><button onClick={()=>go('magazine')}>더 많은 매거진 보기 →</button></div><p>아주대 주변, 카공하기 좋은 개인 카페 이야기</p><div className="collections">{edits.map((e,i)=><button key={e} onClick={()=>{setDuration(i===2?'3시간 이상':'전체');setQuery('');explore(i===2||i===3?'전체':purposes[i])}}><img src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${['03','02','04','06'][i]}.jpg`} alt=""/><span className="eyebrow">{['THE FOCUS EDIT','WORK & STUDY','LONG STAY','LOCAL PICK'][i]}</span><h3>{e}</h3><small>{['조용하고 집중하기 좋은 카페','노트북 작업하기 좋은 카페','장시간 머무르기 좋은 카페','아주대 주변 개인 카페'][i]}</small></button>)}</div></section></div><aside><section className="panel map-preview"><h2><Icon name="pin"/> 아주대 주변 카페 지도</h2><KakaoMap cafes={cafes} onSelect={open}/><button className="primary" onClick={()=>explore('전체')}>지도로 탐색하기 →</button></section><section className="panel"><h2>공간 정보</h2>{cafes[0]&&info(cafes[0])}<small>{cafes[0]?.name??'등록된 카페 없음'}</small></section></aside></div><section><span className="eyebrow">MOST LOVED</span><h2>인기 카페 TOP 5</h2>{cards(top)}</section></>}{page==='magazine'&&<section><span className="eyebrow">THE CAFE-IN MAGAZINE</span><h1>카공 매거진</h1><div className="collections">{edits.map((e,i)=><button key={e} onClick={()=>{setDuration(i===2?'3시간 이상':'전체');setQuery('');explore(i<2?purposes[i]:'전체')}}><img src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${['03','02','04','06'][i]}.jpg`} alt=""/><h3>{e}</h3><small>추천 카페 둘러보기 →</small></button>)}</div></section>}{page==='notifications'&&<section className="account-page account-narrow"><span className="eyebrow">YOUR UPDATES</span><h1>알림</h1><p>내가 제보한 공간의 새로운 소식을 확인하세요.</p>{!submissions.length&&<p className="account-empty">아직 제보 소식이 없어요.</p>}{submissions.map(s=><div className="account-row" key={s.id}><div><b>{s.name}</b><small>{s.address}</small></div><span className="status-tag">{statusLabel(s.status)}</span></div>)}</section>}{page==='explore'&&<section><span className="eyebrow">FIND YOUR SPACE</span><h1>나에게 맞는 공간.</h1>
+</section></div></section>:<>{page==='home'&&<><section className="hero"><div className="hero-copy"><span className="eyebrow">LOCAL STUDY CAFE GUIDE</span><h1>집중이 필요한 순간,<br/>나만의 공간<span>.</span></h1><p>아주대학교 주변의 숨은 개인 카페를 발견하세요.<br/>사람들의 경험을 바탕으로 나에게 맞는<br/>카공 공간을 찾아보세요.</p><button className="primary" onClick={()=>explore('전체')}>카페 둘러보기 →</button></div><div className="collage"><img className="hero-main" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-03.jpg" alt="카페 내부 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-02.jpg" alt="카페 공간 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-01.jpg" alt="커피 참고 이미지"/><img className="shelf" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-06.jpg" alt="카페 입구 참고 이미지"/></div></section><div className="homegrid"><div><section className="purpose-section"><h2>오늘, 어떤 카공 공간이 필요하신가요?</h2><div className="purpose-grid">{purposes.map((p,i)=><button key={p} onClick={()=>explore(p)}><Icon name={['book','laptop','group','coffee'][i]}/><strong>{p}</strong><small>{purposeNotes[i]}</small></button>)}</div></section><section className="magazine-section"><div className="sectionhead"><h2><Icon name="book"/> 카공 매거진</h2><button onClick={()=>go('magazine')}>더 많은 매거진 보기 →</button></div><p>아주대 주변, 카공하기 좋은 개인 카페 이야기</p><div className="collections">{edits.map((e,i)=><button key={e} onClick={()=>{go('magazine');setMagazineIndex(i)}}><img src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${['03','02','04','06'][i]}.jpg`} alt=""/><span className="eyebrow">{['THE FOCUS EDIT','WORK & STUDY','LONG STAY','LOCAL PICK'][i]}</span><h3>{e}</h3><small>{['조용하고 집중하기 좋은 카페','노트북 작업하기 좋은 카페','장시간 머무르기 좋은 카페','아주대 주변 개인 카페'][i]}</small></button>)}</div></section></div><aside><section className="panel map-preview"><h2><Icon name="pin"/> 아주대 주변 카페 지도</h2><KakaoMap cafes={cafes} onSelect={open}/><button className="primary" onClick={()=>explore('전체')}>지도로 탐색하기 →</button></section><section className="panel"><h2>공간 정보</h2>{cafes[0]&&info(cafes[0])}<small>{cafes[0]?.name??'등록된 카페 없음'}</small></section></aside></div><section><span className="eyebrow">MOST LOVED</span><h2>인기 카페 TOP 5</h2>{cards(top)}</section></>}
+{page==='magazine'&&(
+  magazineIndex===null
+  ? <section>
+      <span className="eyebrow">THE CAFE-IN MAGAZINE</span>
+      <h1>카공 매거진</h1>
+      <div className="collections magazine-list">
+        {edits.map((e,i)=>
+          <button key={e} onClick={()=>{
+            setMagazineIndex(i);
+            window.scrollTo(0,0);
+          }}>
+            <img
+              src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${magazineArticles[i].image}.jpg`}
+              alt="매거진 참고 이미지"
+            />
+            <span className="eyebrow">{magazineArticles[i].category}</span>
+            <h3>{e}</h3>
+            <p>{magazineArticles[i].subtitle}</p>
+            <small>매거진 읽기 →</small>
+          </button>
+        )}
+      </div>
+    </section>
+  : <section className="magazine-detail">
+      <div className="magazine-topline">
+        <button onClick={()=>go('magazine')}>
+          ← 매거진 목록
+        </button>
+        <span>VOL. 01 / CAFE-IN</span>
+      </div>
+
+      <article className="magazine-editorial">
+        <div className="magazine-title">
+          <span className="eyebrow">
+            {magazineArticles[magazineIndex].category}
+          </span>
+          <h1>{edits[magazineIndex]}</h1>
+          <p>{magazineArticles[magazineIndex].subtitle}</p>
+          <small>EDITORIAL BY CAFE-IN</small>
+        </div>
+
+        <img
+          className="magazine-cover"
+          src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${magazineArticles[magazineIndex].image}.jpg`}
+          alt="카페 매거진 참고 이미지"
+        />
+        <div className="magazine-photo-caption">
+          CAFE-IN ARCHIVE / AI 생성 참고 이미지
+        </div>
+
+        <div className="magazine-body">
+          <p className="magazine-lead">
+            {magazineArticles[magazineIndex].intro}
+          </p>
+          <h2>{magazineArticles[magazineIndex].heading}</h2>
+          <p>{magazineArticles[magazineIndex].body}</p>
+
+          <aside className="magazine-tip">
+            <span className="eyebrow">EDITOR'S NOTE</span>
+            <p>{magazineArticles[magazineIndex].tip}</p>
+          </aside>
+        </div>
+      </article>
+
+      <section className="magazine-picks">
+        <span className="eyebrow">EDITOR'S PICK</span>
+        <h2>카페인이 추천하는 공간.</h2>
+        <p>오늘의 매거진과 함께 방문하기 좋은 카페를 만나보세요.</p>
+        {cards(
+          magazineArticles[magazineIndex].picks.flatMap(
+            name=>cafes.filter(c=>c.name===name)
+          )
+        )}
+      </section>
+
+      <div className="magazine-bottom">
+        <button onClick={()=>go('magazine')}>
+          ← 전체 매거진 보기
+        </button>
+        <button onClick={()=>{
+          setMagazineIndex((magazineIndex+1)%magazineArticles.length);
+          window.scrollTo(0,0);
+        }}>
+          다음 매거진 →
+        </button>
+      </div>
+    </section>
+)}
+{page==='notifications'&&<section className="account-page account-narrow"><span className="eyebrow">YOUR UPDATES</span><h1>알림</h1><p>내가 제보한 공간의 새로운 소식을 확인하세요.</p>{!submissions.length&&<p className="account-empty">아직 제보 소식이 없어요.</p>}{submissions.map(s=><div className="account-row" key={s.id}><div><b>{s.name}</b><small>{s.address}</small></div><span className="status-tag">{statusLabel(s.status)}</span></div>)}</section>}{page==='explore'&&<section><span className="eyebrow">FIND YOUR SPACE</span><h1>나에게 맞는 공간.</h1>
 <div className="filters refined-filters">
   <div className="filter-heading">
     <span className="filter-caption">FIND YOUR PERFECT SPACE</span>

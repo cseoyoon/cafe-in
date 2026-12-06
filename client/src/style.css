@@ -317,3 +317,29 @@ button.cafe-map-button:focus-visible {
 button.cafe-map-button svg {
   flex-shrink: 0;
 }
+
+
+/* Cafe-in recommendation filters */
+.recommendation-tags {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:10px 0 15px;
+}
+.recommendation-tags span {
+    background:#e9eddf;
+    color:#52623e;
+    border-radius:20px;
+    padding:5px 10px;
+    font-size:11px;
+    font-weight:600;
+}
+.admin-recommendations {
+    display:grid;
+    gap:12px;
+    margin:18px 0;
+}
+.admin-recommendations b {
+    color:var(--olive);
+    font-size:14px;
+}

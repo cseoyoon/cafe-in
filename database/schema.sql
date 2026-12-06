@@ -14,3 +14,9 @@ alter table public.cafes enable row level security;
 alter table public.reviews enable row level security;
 alter table public.likes enable row level security;
 alter table public.submissions enable row level security;
+
+
+-- Multiple recommendation purposes and stay durations
+alter table public.cafes
+    add column if not exists purposes text[],
+    add column if not exists stay_durations text[];

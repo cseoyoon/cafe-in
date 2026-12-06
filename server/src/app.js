@@ -17,7 +17,37 @@ app.post('/api/admin/submissions/:id/reject',auth,admin,wrap(async(req,res)=>{co
 app.delete('/api/admin/submissions/:id',auth,admin,wrap(async(req,res)=>{await result(db.from('submissions').delete().eq('id',req.params.id));res.json({ok:true});}));
 app.get('/api/admin/users',auth,admin,wrap(async(_,res)=>res.json(await result(db.from('profiles').select('*')))));
 app.put('/api/admin/users/:id',auth,admin,wrap(async(req,res)=>{if(!['user','admin'].includes(req.body.role)||req.params.id===req.auth.id)return fail(res,400,'Invalid role');await result(db.from('profiles').update({role:req.body.role}).eq('id',req.params.id));res.json({ok:true});}));
-const cafeFields=b=>({...fields(b),latitude:b.latitude,longitude:b.longitude,quiet:!!b.quiet,wifi:!!b.wifi,outlets:!!b.outlets,longStay:!!b.longStay});
+const allowedPurposes=['혼자 공부','노트북 작업','팀플 및 스터디','독서 및 개인 시간'];
+const allowedDurations=['1시간 이내','1~3시간','3시간 이상'];
+
+const cafeFields=b=>{
+    const f=fields(b);
+    const purposes=[...new Set([
+        f.category,
+        ...(Array.isArray(b.purposes)
+            ?b.purposes.filter(p=>allowedPurposes.includes(p))
+            :[])
+    ])];
+
+    const requested=Array.isArray(b.stay_durations)
+        ?b.stay_durations.filter(d=>allowedDurations.includes(d))
+        :(b.longStay?allowedDurations.slice(0,2):allowedDurations.slice(0,1));
+
+    const maxIndex=Math.max(0,...requested.map(d=>allowedDurations.indexOf(d)));
+    const stay_durations=allowedDurations.slice(0,maxIndex+1);
+
+    return {
+        ...f,
+        latitude:b.latitude,
+        longitude:b.longitude,
+        quiet:!!b.quiet,
+        wifi:!!b.wifi,
+        outlets:!!b.outlets,
+        longStay:maxIndex>0,
+        purposes,
+        stay_durations
+    };
+};
 for(const method of ['post','put'])app[method]('/api/admin/cafes'+(method==='put'?'/:id':''),auth,admin,wrap(async(req,res)=>{const f=cafeFields(req.body);if(Object.values(fields(f)).some(x=>!x)||!Number.isFinite(f.latitude)||!Number.isFinite(f.longitude)||Math.abs(f.latitude)>90||Math.abs(f.longitude)>180)return fail(res,400,'Invalid cafe');res.json(await result((method==='post'?db.from('cafes').insert(f):db.from('cafes').update(f).eq('id',req.params.id)).select().single()));}));
 app.delete('/api/admin/cafes/:id',auth,admin,wrap(async(req,res)=>{await result(db.from('cafes').delete().eq('id',req.params.id));res.json({ok:true});}));
 app.use((err,req,res,next)=>{console.error(err.message);fail(res,500,'서버 요청 처리 실패');});

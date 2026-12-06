@@ -52,7 +52,29 @@ const [magazineIndex,setMagazineIndex]=useState<number|null>(null);
 
 const [myTab,setMyTab]=useState('profile');const [purpose,setPurpose]=useState('전체');const [duration,setDuration]=useState('전체');const [query,setQuery]=useState('');const [liked,setLiked]=useStored<number[]>('cafe-in.likes',[]);const [submissions,setSubmissions]=useStored<Submission[]>('cafe-in.submissions',[]);const [reviews,setReviews]=useStored<Record<number,Review>>('cafe-in.reviews.olive.v1',{});const [detail,setDetail]=useState<Cafe|null>(null);const [selected,setSelected]=useState<number|null>(null);const [editingReview,setEditingReview]=useState(false);
 const [reviewBusy,setReviewBusy]=useState(false);
-const [scores,setScores]=useState([0,0,0,0,0]);const [tags,setTags]=useState<string[]>([]);const [comment,setComment]=useState('');const [notice,setNotice]=useState('');const [form,setForm]=useState({name:'',address:'',category:'혼자 공부',description:''});const refresh=async()=>{if(!configured)return;setCafes(await api('/cafes'));};const loadUser=async()=>{try{const p=await api('/auth/me');setProfile(p);setNickname(p.name);const m=await api('/me');setLiked(m.likes);setReviews(m.reviews);setSubmissions(m.submissions);}catch{setProfile(null);setLiked([]);setReviews({});setSubmissions([]);}};useEffect(()=>{if(!supabase)return;refresh().catch(e=>setNotice(e.message));const {data}=supabase.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){setRecover(true);setPage('login');}setTimeout(()=>{void loadUser()},0)});return ()=>data.subscription.unsubscribe();},[]);const perform=async(f:()=>Promise<void>)=>{try{await f()}catch(e){setNotice(translateError(e instanceof Error?e.message:String(e)))}};const go=(p:string)=>{
+const [scores,setScores]=useState([0,0,0,0,0]);const [tags,setTags]=useState<string[]>([]);const [comment,setComment]=useState('');const [notice,setNotice]=useState('');const [form,setForm]=useState({name:'',address:'',category:'혼자 공부',description:''});const refresh=async()=>{if(!configured)return;setCafes(await api('/cafes'));};
+useEffect(()=>{
+    if(!configured)return;
+
+    const update=()=>{
+        if(document.visibilityState==='visible'){
+            void refresh().catch(console.error);
+        }
+    };
+
+    const timer=window.setInterval(update,30000);
+    window.addEventListener('focus',update);
+    document.addEventListener('visibilitychange',update);
+
+    return ()=>{
+        window.clearInterval(timer);
+        window.removeEventListener('focus',update);
+        document.removeEventListener('visibilitychange',update);
+    };
+},[]);
+
+const loadUser=async()=>{
+try{const p=await api('/auth/me');setProfile(p);setNickname(p.name);const m=await api('/me');setLiked(m.likes);setReviews(m.reviews);setSubmissions(m.submissions);}catch{setProfile(null);setLiked([]);setReviews({});setSubmissions([]);}};useEffect(()=>{if(!supabase)return;refresh().catch(e=>setNotice(e.message));const {data}=supabase.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){setRecover(true);setPage('login');}setTimeout(()=>{void loadUser()},0)});return ()=>data.subscription.unsubscribe();},[]);const perform=async(f:()=>Promise<void>)=>{try{await f()}catch(e){setNotice(translateError(e instanceof Error?e.message:String(e)))}};const go=(p:string)=>{
 if(p==='magazine')setMagazineIndex(null);
 setPage(p);if(p==='notifications'&&configured&&profile)void loadUser();setDetail(null);setNotice('');window.scrollTo(0,0)};const resetReview=()=>{
     setScores([0,0,0,0,0]);
@@ -62,6 +84,8 @@ setPage(p);if(p==='notifications'&&configured&&profile)void loadUser();setDetail
 };
 
 const open=(c:Cafe)=>{
+    if(configured)void refresh().catch(e=>setNotice(e.message));
+
     setDetail(c);
     resetReview();
     setNotice('');

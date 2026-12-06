@@ -860,3 +860,52 @@ button.editorial-back span {
     font-size: 17px;
     line-height: 1;
 }
+
+
+/* Today's cafe pick */
+.daily-pick {
+    border-radius: 20px;
+}
+
+.daily-pick > .eyebrow {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #7b8968;
+    margin-bottom: 8px;
+}
+
+.daily-pick h2 {
+    margin: 0 0 20px;
+}
+
+button.daily-pick-name {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #46533b;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.daily-pick-name:hover {
+    color: #81916d;
+}
+
+.daily-pick-purpose {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #78816e;
+    margin: 8px 0 18px;
+}
+
+button.daily-pick-link {
+    display: block;
+    width: fit-content;
+    margin: 16px 0 0 auto;
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+}

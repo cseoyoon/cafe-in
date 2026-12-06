@@ -286,7 +286,39 @@ return <><header><div className="utilities"><button aria-label="검색" onClick=
         </div>
     </>}
     <p role="status">{notice}</p>
-</section></div></section>:<>{page==='home'&&<><section className="hero"><div className="hero-copy"><span className="eyebrow">LOCAL STUDY CAFE GUIDE</span><h1>집중이 필요한 순간,<br/>나만의 공간<span>.</span></h1><p>아주대학교 주변의 숨은 개인 카페를 발견하세요.<br/>사람들의 경험을 바탕으로 나에게 맞는<br/>카공 공간을 찾아보세요.</p><button className="primary" onClick={()=>explore('전체')}>카페 둘러보기 →</button></div><div className="collage"><img className="hero-main" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-03.jpg" alt="카페 내부 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-02.jpg" alt="카페 공간 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-01.jpg" alt="커피 참고 이미지"/><img className="shelf" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-06.jpg" alt="카페 입구 참고 이미지"/></div></section><div className="homegrid"><div><section className="purpose-section"><h2>오늘, 어떤 카공 공간이 필요하신가요?</h2><div className="purpose-grid">{purposes.map((p,i)=><button key={p} onClick={()=>explore(p)}><Icon name={['book','laptop','group','coffee'][i]}/><strong>{p}</strong><small>{purposeNotes[i]}</small></button>)}</div></section><section className="magazine-section"><div className="sectionhead"><h2><Icon name="book"/> 카공 매거진</h2><button onClick={()=>go('magazine')}>더 많은 매거진 보기 →</button></div><p>아주대 주변, 카공하기 좋은 개인 카페 이야기</p><div className="collections">{edits.map((e,i)=><button key={e} onClick={()=>{go('magazine');setMagazineIndex(i)}}><img src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${['03','02','04','06'][i]}.jpg`} alt=""/><span className="eyebrow">{['THE FOCUS EDIT','WORK & STUDY','LONG STAY','LOCAL PICK'][i]}</span><h3>{e}</h3><small>{['조용하고 집중하기 좋은 카페','노트북 작업하기 좋은 카페','장시간 머무르기 좋은 카페','아주대 주변 개인 카페'][i]}</small></button>)}</div></section></div><aside><section className="panel map-preview"><h2><Icon name="pin"/> 아주대 주변 카페 지도</h2><KakaoMap cafes={cafes} onSelect={open}/><button className="primary" onClick={()=>explore('전체')}>지도로 탐색하기 →</button></section><section className="panel"><h2>공간 정보</h2>{cafes[0]&&info(cafes[0])}<small>{cafes[0]?.name??'등록된 카페 없음'}</small></section></aside></div><section><span className="eyebrow">MOST LOVED</span><h2>인기 카페 TOP 5</h2>{cards(top)}</section></>}
+</section></div></section>:<>{page==='home'&&<><section className="hero"><div className="hero-copy"><span className="eyebrow">LOCAL STUDY CAFE GUIDE</span><h1>집중이 필요한 순간,<br/>나만의 공간<span>.</span></h1><p>아주대학교 주변의 숨은 개인 카페를 발견하세요.<br/>사람들의 경험을 바탕으로 나에게 맞는<br/>카공 공간을 찾아보세요.</p><button className="primary" onClick={()=>explore('전체')}>카페 둘러보기 →</button></div><div className="collage"><img className="hero-main" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-03.jpg" alt="카페 내부 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-02.jpg" alt="카페 공간 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-01.jpg" alt="커피 참고 이미지"/><img className="shelf" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-06.jpg" alt="카페 입구 참고 이미지"/></div></section><div className="homegrid"><div><section className="purpose-section"><h2>오늘, 어떤 카공 공간이 필요하신가요?</h2><div className="purpose-grid">{purposes.map((p,i)=><button key={p} onClick={()=>explore(p)}><Icon name={['book','laptop','group','coffee'][i]}/><strong>{p}</strong><small>{purposeNotes[i]}</small></button>)}</div></section><section className="magazine-section"><div className="sectionhead"><h2><Icon name="book"/> 카공 매거진</h2><button onClick={()=>go('magazine')}>더 많은 매거진 보기 →</button></div><p>아주대 주변, 카공하기 좋은 개인 카페 이야기</p><div className="collections">{edits.map((e,i)=><button key={e} onClick={()=>{go('magazine');setMagazineIndex(i)}}><img src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${['03','02','04','06'][i]}.jpg`} alt=""/><span className="eyebrow">{['THE FOCUS EDIT','WORK & STUDY','LONG STAY','LOCAL PICK'][i]}</span><h3>{e}</h3><small>{['조용하고 집중하기 좋은 카페','노트북 작업하기 좋은 카페','장시간 머무르기 좋은 카페','아주대 주변 개인 카페'][i]}</small></button>)}</div></section></div><aside><section className="panel map-preview"><h2><Icon name="pin"/> 아주대 주변 카페 지도</h2><KakaoMap cafes={cafes} onSelect={open}/><button className="primary" onClick={()=>explore('전체')}>지도로 탐색하기 →</button></section>
+<section className="panel daily-pick">
+    <span className="eyebrow">TODAY'S PICK</span>
+    <h2>오늘의 추천 공간.</h2>
+    {cafes.length > 0 ? (() => {
+        const day = Math.floor(
+            (Date.now() + 9 * 60 * 60 * 1000) / 86400000
+        );
+        const ordered = [...cafes].sort((a,b)=>a.id-b.id);
+        const cafe = ordered[day % ordered.length];
+
+        return <>
+            <button className="daily-pick-name"
+                onClick={()=>open(cafe)}>
+                {cafe.name} ↗
+            </button>
+
+            <p className="daily-pick-purpose">
+                {(cafe.purposes?.length
+                    ? cafe.purposes
+                    : [cafe.category]).join(' · ')}
+            </p>
+
+            {info(cafe)}
+
+            <button className="primary daily-pick-link"
+                onClick={()=>open(cafe)}>
+                공간 자세히 보기 →
+            </button>
+        </>;
+    })() : <p>추천 공간을 불러오는 중이에요.</p>}
+</section>
+</aside></div><section><span className="eyebrow">MOST LOVED</span><h2>인기 카페 TOP 5</h2>{cards(top)}</section></>}
 {page==='magazine'&&(
   magazineIndex===null
   ? <section>

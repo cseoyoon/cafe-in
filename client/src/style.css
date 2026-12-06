@@ -343,3 +343,133 @@ button.cafe-map-button svg {
     color:var(--olive);
     font-size:14px;
 }
+
+
+/* Cafe-in review experience */
+.review-stats {
+    display:grid;
+    gap:16px;
+    margin:20px 0 30px;
+}
+.review-stat-label {
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    font-size:14px;
+    margin-bottom:8px;
+}
+.review-stat-track {
+    height:7px;
+    border-radius:20px;
+    background:#e5e8db;
+    overflow:hidden;
+}
+.review-stat-track > div {
+    height:100%;
+    background:#88996e;
+    border-radius:20px;
+}
+.visitor-reviews {
+    border-top:1px solid #d9ddcf;
+    padding-top:20px;
+    margin-top:24px;
+}
+.visitor-review {
+    border:1px solid #d9ddcf;
+    border-radius:16px;
+    padding:18px;
+    margin-top:12px;
+    background:#fbfaf5;
+}
+.review-author {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:14px;
+}
+.review-avatar {
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:#e5ead9;
+    color:#61734a;
+    display:grid;
+    place-items:center;
+}
+.review-avatar svg {
+    width:17px;
+    height:17px;
+}
+.visitor-review p {
+    line-height:1.7;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap;
+    margin:14px 0;
+}
+.review-tags {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:12px 0;
+}
+.review-tags span {
+    background:#e8eddf;
+    color:#52623e;
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:12px;
+}
+.review-complete-message {
+    background:#e8eddf;
+    color:#52623e;
+    border-radius:12px;
+    padding:16px;
+    margin:16px 0;
+    font-size:14px;
+    font-weight:600;
+}
+.review-saved-rating {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:14px 0;
+    border-bottom:1px solid #e0e3d7;
+}
+.review-saved-rating b {
+    font-size:13px;
+}
+.review-saved-rating span {
+    color:#81935e;
+    font-size:22px;
+    letter-spacing:2px;
+}
+.review-saved-comment {
+    background:#fbfaf5;
+    border:1px solid #d9ddcf;
+    border-radius:12px;
+    padding:18px;
+    margin:20px 0;
+    line-height:1.7;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+.review-actions {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+    margin-top:18px;
+}
+.review-secondary {
+    border:1px solid #c9cebd;
+    border-radius:30px;
+    padding:12px 20px;
+    color:#52623e;
+    background:transparent;
+    cursor:pointer;
+}
+.review-muted {
+    font-size:12px;
+    color:#7a806f;
+}

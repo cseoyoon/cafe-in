@@ -3,7 +3,79 @@ const purposes=['혼자 공부','노트북 작업','팀플 및 스터디','독�
 function Photo({i}:{i:number}){return <div className="photo" style={{backgroundImage:`url(${photo(i)})`}}/>}function Icon({name}:{name:string}){const paths:Record<string,string>={search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',user:'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10 M3 22v-2a9 7 0 0 1 18 0v2Z',book:'M12 5v16 M2 3q5-2 10 2 5-4 10-2v16q-5-2-10 2-5-4-10-2Z',laptop:'M4 3h16v14H4z M4 17l-3 4h22l-3-4',group:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M5 21v-3a7 7 0 0 1 14 0v3 M3 5a3 3 0 0 0 0 6 M21 5a3 3 0 0 1 0 6 M1 19v-3 M23 19v-3',coffee:'M3 8h15v7a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z M18 9h2a3 3 0 0 1 0 6h-2 M7 5V1 M12 5V1',wifi:'M2 8q10-10 20 0 M5 12q7-7 14 0 M8 16q4-4 8 0 M12 20h.1',plug:'M8 2v6 M16 2v6 M5 8h14v3a7 7 0 0 1-7 7v4',sound:'M3 9h4l5-5v16l-5-5H3z M16 8q5 4 0 8 M19 4q8 8 0 16',clock:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 6v6l4 2',pin:'M12 22S4 13 4 9a8 8 0 0 1 16 0c0 4-8 13-8 13Z M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};return <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]||paths.coffee}/></svg>}
 function Radar({values}:{values:number[]}){const point=(i:number,v:number)=>`${160+Math.sin(i*2*Math.PI/5)*85*v/5},${125-Math.cos(i*2*Math.PI/5)*85*v/5}`;return <svg viewBox="0 0 320 260" className="radar" role="img" aria-label="카공 적합도 차트">{[1,2,3,4,5].map(v=><polygon key={v} points={axes.map((_,i)=>point(i,v)).join(' ')} fill="none" stroke="#cdd1bf"/>)}{axes.map((_,i)=><line key={i} x1="160" y1="125" x2={point(i,5).split(',')[0]} y2={point(i,5).split(',')[1]} stroke="#cdd1bf"/>)}{values.every(v=>v>0)&&<polygon points={values.map((v,i)=>point(i,v)).join(' ')} fill="#a5b28a" fillOpacity=".45" stroke="#52643e" strokeWidth="2"/>}{values.map((v,i)=>v>0&&<circle key={i} cx={point(i,v).split(',')[0]} cy={point(i,v).split(',')[1]} r="4" fill="#52643e"/>)}{axes.map((p,i)=><text key={p} x={[160,270,240,80,50][i]} y={[20,92,215,215,92][i]} textAnchor="middle" fontSize="12" fill="currentColor">{p}<tspan x={[160,270,240,80,50][i]} dy="16">{values[i]?values[i].toFixed(1):'—'}</tspan></text>)}</svg>}
 function translateError(s:string){return ({'Invalid login credentials':'이메일 또는 비밀번호를 확인해 주세요.','email rate limit exceeded':'이메일 발송 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.','Email not confirmed':'이메일 인증을 완료해 주세요.','User already registered':'이미 가입된 이메일입니다.'} as Record<string,string>)[s]??s;}
-export default function App(){const [cafes,setCafes]=useState<Cafe[]>(configured?[]:demoCafes);const [profile,setProfile]=useState<any>(null);const [recover,setRecover]=useState(false);const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [nickname,setNickname]=useState('');const [page,setPage]=useState('home');const [purpose,setPurpose]=useState('전체');const [duration,setDuration]=useState('전체');const [query,setQuery]=useState('');const [liked,setLiked]=useStored<number[]>('cafe-in.likes',[]);const [submissions,setSubmissions]=useStored<Submission[]>('cafe-in.submissions',[]);const [reviews,setReviews]=useStored<Record<number,Review>>('cafe-in.reviews.olive.v1',{});const [detail,setDetail]=useState<Cafe|null>(null);const [selected,setSelected]=useState<number|null>(null);const [scores,setScores]=useState([0,0,0,0,0]);const [tags,setTags]=useState<string[]>([]);const [comment,setComment]=useState('');const [notice,setNotice]=useState('');const [form,setForm]=useState({name:'',address:'',category:'혼자 공부',description:''});const refresh=async()=>{if(!configured)return;setCafes(await api('/cafes'));};const loadUser=async()=>{try{const p=await api('/auth/me');setProfile(p);setNickname(p.name);const m=await api('/me');setLiked(m.likes);setReviews(m.reviews);setSubmissions(m.submissions);}catch{setProfile(null);setLiked([]);setReviews({});setSubmissions([]);}};useEffect(()=>{if(!supabase)return;refresh().catch(e=>setNotice(e.message));const {data}=supabase.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){setRecover(true);setPage('login');}setTimeout(()=>{void loadUser()},0)});return ()=>data.subscription.unsubscribe();},[]);const perform=async(f:()=>Promise<void>)=>{try{await f()}catch(e){setNotice(translateError(e instanceof Error?e.message:String(e)))}};const go=(p:string)=>{setPage(p);if(p==='notifications'&&configured&&profile)void loadUser();setDetail(null);setNotice('');window.scrollTo(0,0)};const open=(c:Cafe)=>{setDetail(c);setScores(reviews[c.id]?.scores??[0,0,0,0,0]);setTags(reviews[c.id]?.tags??[]);setComment(reviews[c.id]?.comment??'');setNotice('');window.scrollTo(0,0)};const toggle=(id:number)=>{if(configured){if(!profile){go('login');return;}void perform(async()=>{await api(`/cafes/${id}/like`,'PUT',{liked:!liked.includes(id)});await loadUser();await refresh()});}else setLiked(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);};const explore=(p:string)=>{setPurpose(p);setSelected(null);go('explore')};const filtered=cafes.filter(c=>(purpose==='전체'||(c.purposes?.length?c.purposes:[c.category]).includes(purpose))&&(duration==='전체'||(c.stay_durations??(c.longStay?['1시간 이내','1~3시간']:['1시간 이내'])).includes(duration))&&`${c.name} ${c.address} ${c.description}`.toLowerCase().includes(query.trim().toLowerCase()));const top=[...cafes].sort((a,b)=>b.likes+Number(!configured&&liked.includes(b.id))-a.likes-Number(!configured&&liked.includes(a.id))).slice(0,5);
+export default function App(){const [cafes,setCafes]=useState<Cafe[]>(configured?[]:demoCafes);const [profile,setProfile]=useState<any>(null);const [recover,setRecover]=useState(false);const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [nickname,setNickname]=useState('');const [page,setPage]=useState('home');const [purpose,setPurpose]=useState('전체');const [duration,setDuration]=useState('전체');const [query,setQuery]=useState('');const [liked,setLiked]=useStored<number[]>('cafe-in.likes',[]);const [submissions,setSubmissions]=useStored<Submission[]>('cafe-in.submissions',[]);const [reviews,setReviews]=useStored<Record<number,Review>>('cafe-in.reviews.olive.v1',{});const [detail,setDetail]=useState<Cafe|null>(null);const [selected,setSelected]=useState<number|null>(null);const [editingReview,setEditingReview]=useState(false);
+const [reviewBusy,setReviewBusy]=useState(false);
+const [scores,setScores]=useState([0,0,0,0,0]);const [tags,setTags]=useState<string[]>([]);const [comment,setComment]=useState('');const [notice,setNotice]=useState('');const [form,setForm]=useState({name:'',address:'',category:'혼자 공부',description:''});const refresh=async()=>{if(!configured)return;setCafes(await api('/cafes'));};const loadUser=async()=>{try{const p=await api('/auth/me');setProfile(p);setNickname(p.name);const m=await api('/me');setLiked(m.likes);setReviews(m.reviews);setSubmissions(m.submissions);}catch{setProfile(null);setLiked([]);setReviews({});setSubmissions([]);}};useEffect(()=>{if(!supabase)return;refresh().catch(e=>setNotice(e.message));const {data}=supabase.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){setRecover(true);setPage('login');}setTimeout(()=>{void loadUser()},0)});return ()=>data.subscription.unsubscribe();},[]);const perform=async(f:()=>Promise<void>)=>{try{await f()}catch(e){setNotice(translateError(e instanceof Error?e.message:String(e)))}};const go=(p:string)=>{setPage(p);if(p==='notifications'&&configured&&profile)void loadUser();setDetail(null);setNotice('');window.scrollTo(0,0)};const resetReview=()=>{
+    setScores([0,0,0,0,0]);
+    setTags([]);
+    setComment('');
+    setEditingReview(false);
+};
+
+const open=(c:Cafe)=>{
+    setDetail(c);
+    resetReview();
+    setNotice('');
+    window.scrollTo(0,0);
+};
+
+const editReview=(r:Review)=>{
+    setScores([...r.scores]);
+    setTags([...r.tags]);
+    setComment(r.comment);
+    setEditingReview(true);
+    setNotice('');
+};
+
+const saveReview=async(id:number)=>{
+    if(reviewBusy)return;
+    if(configured&&!profile){go('login');return;}
+    setReviewBusy(true);
+    await perform(async()=>{
+        const review={scores:[...scores],tags:[...tags],comment:comment.trim()};
+        if(configured){
+            await api(`/cafes/${id}/review`,'PUT',review);
+        }
+        setReviews(old=>({...old,[id]:review}));
+        resetReview();
+        setNotice('후기가 저장되었어요.');
+        if(configured)await refresh();
+    });
+    setReviewBusy(false);
+};
+
+const deleteReview=async(id:number)=>{
+    if(reviewBusy)return;
+    if(!confirm('작성한 후기를 삭제할까요?'))return;
+    setReviewBusy(true);
+    await perform(async()=>{
+        if(configured){
+            await api(`/cafes/${id}/review`,'DELETE');
+        }
+        setReviews(old=>{
+            const next={...old};
+            delete next[id];
+            return next;
+        });
+        resetReview();
+        setNotice('후기가 삭제되었어요.');
+        if(configured)await refresh();
+    });
+    setReviewBusy(false);
+};
+
+const toggle=(id:number)=>{if(configured){if(!profile){go('login');return;}void perform(async()=>{await api(`/cafes/${id}/like`,'PUT',{liked:!liked.includes(id)});await loadUser();await refresh()});}else setLiked(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);};const explore=(p:string)=>{setPurpose(p);setSelected(null);go('explore')};const filtered=cafes.filter(c=>(purpose==='전체'||(c.purposes?.length?c.purposes:[c.category]).includes(purpose))&&(duration==='전체'||(c.stay_durations??(c.longStay?['1시간 이내','1~3시간']:['1시간 이내'])).includes(duration))&&`${c.name} ${c.address} ${c.description}`.toLowerCase().includes(query.trim().toLowerCase()));const top=[...cafes].sort((a,b)=>b.likes+Number(!configured&&liked.includes(b.id))-a.likes-Number(!configured&&liked.includes(a.id))).slice(0,5);
+const summary=detail?cafes.find(c=>c.id===detail.id)?.summary:undefined;
+const myReview=detail&&(!configured||profile)?reviews[detail.id]:undefined;
+const tagStats=Object.entries(configured
+    ?summary?.tags??{}
+    :Object.fromEntries((myReview?.tags??[]).map(t=>[t,1]))
+).sort((a,b)=>b[1]-a[1]);
+
+const publicReviews=configured
+    ?summary?.entries??(summary?.comments??[]).map(comment=>({name:'카페인 회원',comment,tags:[] as string[]}))
+    :myReview?[{name:'나',comment:myReview.comment,tags:myReview.tags}]:[];
+
 const info=(c:Cafe)=><div className="amenities">{[['wifi','Wi-Fi',c.wifi?'제공':'미확인'],['plug','콘센트',c.outlets?'있음':'미확인'],['sound','소음',c.quiet?'조용함':'미확인'],['clock','체류',c.stay_durations?.includes('3시간 이상')?'3시간 이상':c.stay_durations?.includes('1~3시간')?'1~3시간':c.stay_durations?.includes('1시간 이내')?'1시간 이내':c.longStay?'1~3시간':'미확인']].map(([i,n,v])=><div key={n}><b><Icon name={i}/></b><small>{n}</small><span>{v}</span></div>)}</div>;
 const cards=(items:Cafe[],map=false)=>items.length?<div className={map?'cards mapcards':'cards'}>{items.map(c=><article key={c.id} className={'cafe '+(selected===c.id?'selected':'')}><button className="imagebutton" onClick={()=>map?setSelected(c.id):open(c)} aria-label={`${c.name} ${map?'지도 선택':'상세 보기'}`}><div className="photo" style={{position:"relative",overflow:"hidden"}}>{(c as Cafe & {image_url?:string}).image_url?<img src={(c as Cafe & {image_url?:string}).image_url} alt="AI 생성 참고 이미지" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span>☕ 사진 준비 중</span>}<small style={{position:"absolute",bottom:6,right:6,background:"#fff",padding:"3px 6px"}}>AI 참고 이미지</small></div></button><div className="inside"><div className="line"><span className="eyebrow">{c.category} / SPACE 0{c.id}</span><button className="heart" onClick={()=>toggle(c.id)} aria-pressed={liked.includes(c.id)}>{liked.includes(c.id)?'♥':'♡'} {c.likes+Number(!configured&&liked.includes(c.id))}</button></div><button className="name" onClick={()=>open(c)}>{c.name} ↗</button><p>{c.description}</p>
     <div className="recommendation-tags">
@@ -26,7 +98,122 @@ return <><header><div className="utilities"><button aria-label="검색" onClick=
       {(detail.purposes?.length?detail.purposes:[detail.category]).map(p=>
         <span key={p}>{p}</span>
       )}
-    </div>{info(detail)}<button className="primary" onClick={()=>toggle(detail.id)}>{liked.includes(detail.id)?'♥ 좋아요 취소':'♡ 좋아요'}</button></div></div><div className="detailgrid"><section className="panel"><span className="eyebrow">COMMUNITY SPACE PROFILE</span><h2>카공 적합도</h2><p>{configured?`방문 후기 ${cafes.find(c=>c.id===detail.id)?.summary?.count??0}건`:reviews[detail.id]?.scores.some(v=>v>0)?'이 브라우저의 평가 1건':'아직 평가가 없어요.'}</p><Radar values={cafes.find(c=>c.id===detail.id)?.summary?.scores??reviews[detail.id]?.scores??[0,0,0,0,0]}/><h3>이 공간을 좋아하는 이유</h3>{configured?Object.entries(cafes.find(c=>c.id===detail.id)?.summary?.tags??{}).sort((a,b)=>b[1]-a[1]).map(([t,n])=><p key={t} className="keywordstat">{t} <b>{n}명</b></p>):reviews[detail.id]?.tags.length?reviews[detail.id].tags.map(t=><p key={t} className="keywordstat">{t} <b>1명</b></p>):<p>아직 키워드 후기가 없어요.</p>}{configured?(cafes.find(c=>c.id===detail.id)?.summary?.comments??[]).map((t,i)=><blockquote key={i}>{t}</blockquote>):reviews[detail.id]?.comment&&<blockquote>{reviews[detail.id].comment}</blockquote>}</section><section className="panel"><span className="eyebrow">YOUR SPACE EXPERIENCE</span><h2>방문 후기</h2><p>최대 5개 키워드 · 경험한 항목만 평가하세요.</p><div className="chips">{keywords.map(t=><button key={t} aria-pressed={tags.includes(t)} className={tags.includes(t)?'chosen':''} onClick={()=>setTags(old=>old.includes(t)?old.filter(x=>x!==t):old.length<5?[...old,t]:old)}>{t}</button>)}</div>{axes.map((p,i)=><div className="rating" key={p}><b>{p}</b>{[1,2,3,4,5].map(n=><button key={n} aria-label={`${p} ${n}점`} aria-pressed={scores[i]===n} onClick={()=>setScores(old=>old.map((v,j)=>j===i?(v===n?0:n):v))}>{scores[i]>=n?'★':'☆'}</button>)}<small>{scores[i]||'미평가'}</small></div>)}<textarea placeholder="한 줄 후기 (선택)" maxLength={300} value={comment} onChange={e=>setComment(e.target.value)}/><button className="primary" disabled={!tags.length&&!scores.some(Boolean)&&!comment.trim()} onClick={()=>{if(configured){if(!profile){go('login');return;}void perform(async()=>{await api(`/cafes/${detail.id}/review`,'PUT',{scores,tags,comment});await loadUser();await refresh();setNotice('후기가 반영되었어요.')});return;}setReviews(old=>({...old,[detail.id]:{scores:[...scores],tags:[...tags],comment:comment.trim()}}));setNotice('후기가 저장되어 차트와 추천에 반영되었어요.')}}>후기 저장</button><p role="status">{notice}</p></section></div></section>:<>{page==='home'&&<><section className="hero"><div className="hero-copy"><span className="eyebrow">LOCAL STUDY CAFE GUIDE</span><h1>집중이 필요한 순간,<br/>나만의 공간<span>.</span></h1><p>아주대학교 주변의 숨은 개인 카페를 발견하세요.<br/>사람들의 경험을 바탕으로 나에게 맞는<br/>카공 공간을 찾아보세요.</p><button className="primary" onClick={()=>explore('전체')}>카페 둘러보기 →</button></div><div className="collage"><img className="hero-main" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-03.jpg" alt="카페 내부 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-02.jpg" alt="카페 공간 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-01.jpg" alt="커피 참고 이미지"/><img className="shelf" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-06.jpg" alt="카페 입구 참고 이미지"/></div></section><div className="homegrid"><div><section className="purpose-section"><h2>오늘, 어떤 카공 공간이 필요하신가요?</h2><div className="purpose-grid">{purposes.map((p,i)=><button key={p} onClick={()=>explore(p)}><Icon name={['book','laptop','group','coffee'][i]}/><strong>{p}</strong><small>{purposeNotes[i]}</small></button>)}</div></section><section className="magazine-section"><div className="sectionhead"><h2><Icon name="book"/> 카공 매거진</h2><button onClick={()=>go('magazine')}>더 많은 매거진 보기 →</button></div><p>아주대 주변, 카공하기 좋은 개인 카페 이야기</p><div className="collections">{edits.map((e,i)=><button key={e} onClick={()=>{setDuration(i===2?'3시간 이상':'전체');setQuery('');explore(i===2||i===3?'전체':purposes[i])}}><img src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${['03','02','04','06'][i]}.jpg`} alt=""/><span className="eyebrow">{['THE FOCUS EDIT','WORK & STUDY','LONG STAY','LOCAL PICK'][i]}</span><h3>{e}</h3><small>{['조용하고 집중하기 좋은 카페','노트북 작업하기 좋은 카페','장시간 머무르기 좋은 카페','아주대 주변 개인 카페'][i]}</small></button>)}</div></section></div><aside><section className="panel map-preview"><h2><Icon name="pin"/> 아주대 주변 카페 지도</h2><KakaoMap cafes={cafes} onSelect={open}/><button className="primary" onClick={()=>explore('전체')}>지도로 탐색하기 →</button></section><section className="panel"><h2>공간 정보</h2>{cafes[0]&&info(cafes[0])}<small>{cafes[0]?.name??'등록된 카페 없음'}</small></section></aside></div><section><span className="eyebrow">MOST LOVED</span><h2>인기 카페 TOP 5</h2>{cards(top)}</section></>}{page==='magazine'&&<section><span className="eyebrow">THE CAFE-IN MAGAZINE</span><h1>카공 매거진</h1><div className="collections">{edits.map((e,i)=><button key={e} onClick={()=>{setDuration(i===2?'3시간 이상':'전체');setQuery('');explore(i<2?purposes[i]:'전체')}}><img src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${['03','02','04','06'][i]}.jpg`} alt=""/><h3>{e}</h3><small>추천 카페 둘러보기 →</small></button>)}</div></section>}{page==='notifications'&&<section className="account-page account-narrow"><span className="eyebrow">YOUR UPDATES</span><h1>알림</h1><p>내가 제보한 공간의 새로운 소식을 확인하세요.</p>{!submissions.length&&<p className="account-empty">아직 제보 소식이 없어요.</p>}{submissions.map(s=><div className="account-row" key={s.id}><div><b>{s.name}</b><small>{s.address}</small></div><span className="status-tag">{statusLabel(s.status)}</span></div>)}</section>}{page==='explore'&&<section><span className="eyebrow">FIND YOUR SPACE</span><h1>나에게 맞는 공간.</h1>
+    </div>{info(detail)}<button className="primary" onClick={()=>toggle(detail.id)}>{liked.includes(detail.id)?'♥ 좋아요 취소':'♡ 좋아요'}</button></div></div><div className="detailgrid"><section className="panel"><span className="eyebrow">COMMUNITY SPACE PROFILE</span><h2>카공 적합도</h2><p>{configured?`방문 후기 ${cafes.find(c=>c.id===detail.id)?.summary?.count??0}건`:reviews[detail.id]?.scores.some(v=>v>0)?'이 브라우저의 평가 1건':'아직 평가가 없어요.'}</p><Radar values={cafes.find(c=>c.id===detail.id)?.summary?.scores??reviews[detail.id]?.scores??[0,0,0,0,0]}/>
+<h3>이 공간을 좋아하는 이유</h3>
+
+<div className="review-stats">
+    {!tagStats.length&&<p className="review-muted">아직 키워드 후기가 없어요.</p>}
+    {tagStats.map(([tag,count])=>
+        <div className="review-stat" key={tag}>
+            <div className="review-stat-label">
+                <span>{tag}</span>
+                <b>{count}명</b>
+            </div>
+            <div className="review-stat-track">
+                <div style={{width:`${Math.min(100,count/Math.max(1,configured?summary?.count??1:1)*100)}%`}}/>
+            </div>
+        </div>
+    )}
+</div>
+
+<div className="visitor-reviews">
+    <h3>방문자 한줄평</h3>
+    {!publicReviews.length&&
+        <p className="review-muted">아직 작성된 후기가 없어요.</p>}
+    {publicReviews.map((r,i)=>
+        <article className="visitor-review" key={i}>
+            <div className="review-author">
+                <div className="review-avatar"><Icon name="user"/></div>
+                <strong>{r.name}</strong>
+            </div>
+            {r.comment&&<p>{r.comment}</p>}
+            <div className="review-tags">
+                {r.tags.map(tag=><span key={tag}>#{tag}</span>)}
+            </div>
+        </article>
+    )}
+</div>
+</section>
+
+<section className="panel">
+    <span className="eyebrow">YOUR SPACE EXPERIENCE</span>
+    <h2>{myReview&&!editingReview?'나의 방문 후기':editingReview?'방문 후기 수정':'방문 후기 작성'}</h2>
+
+    {configured&&!profile?
+        <div className="review-complete">
+            <p>로그인하고 이 공간의 경험을 공유해 보세요.</p>
+            <button className="primary" onClick={()=>go('login')}>로그인하기</button>
+        </div>
+    :myReview&&!editingReview?
+        <div className="review-complete">
+            <div className="review-complete-message">
+                ✓ 이미 후기를 작성한 카페입니다.
+            </div>
+            <div className="review-tags">
+                {myReview.tags.map(tag=><span key={tag}>#{tag}</span>)}
+            </div>
+            {axes.map((p,i)=>
+                <div className="review-saved-rating" key={p}>
+                    <b>{p}</b>
+                    <span>{myReview.scores[i]>0?'★'.repeat(myReview.scores[i])+'☆'.repeat(5-myReview.scores[i]):'미평가'}</span>
+                </div>
+            )}
+            {myReview.comment&&
+                <div className="review-saved-comment">{myReview.comment}</div>}
+            <div className="review-actions">
+                <button className="primary" disabled={reviewBusy}
+                    onClick={()=>editReview(myReview)}>후기 수정</button>
+                <button className="review-secondary" disabled={reviewBusy}
+                    onClick={()=>void deleteReview(detail.id)}>후기 삭제</button>
+            </div>
+        </div>
+    :<>
+        <p>최대 5개 키워드 · 경험한 항목만 평가하세요.</p>
+        <div className="chips">
+            {keywords.map(t=>
+                <button key={t}
+                    aria-pressed={tags.includes(t)}
+                    className={tags.includes(t)?'chosen':''}
+                    onClick={()=>setTags(old=>old.includes(t)?old.filter(x=>x!==t):old.length<5?[...old,t]:old)}>
+                    {t}
+                </button>
+            )}
+        </div>
+        <p className="review-muted">선택한 키워드 {tags.length}/5</p>
+
+        {axes.map((p,i)=>
+            <div className="rating" key={p}>
+                <b>{p}</b>
+                {[1,2,3,4,5].map(n=>
+                    <button key={n}
+                        aria-label={`${p} ${n}점`}
+                        aria-pressed={scores[i]===n}
+                        onClick={()=>setScores(old=>old.map((v,j)=>j===i?(v===n?0:n):v))}>
+                        {scores[i]>=n?'★':'☆'}
+                    </button>
+                )}
+                <small>{scores[i]||'미평가'}</small>
+            </div>
+        )}
+
+        <textarea placeholder="이 공간에 대한 한줄평을 남겨주세요."
+            maxLength={300} value={comment}
+            onChange={e=>setComment(e.target.value)}/>
+        <p className="review-muted">{comment.length}/300</p>
+
+        <div className="review-actions">
+            <button className="primary"
+                disabled={reviewBusy||(!tags.length&&!scores.some(Boolean)&&!comment.trim())}
+                onClick={()=>void saveReview(detail.id)}>
+                {reviewBusy?'저장 중...':editingReview?'수정 완료':'후기 저장'}
+            </button>
+            {editingReview&&
+                <button className="review-secondary" disabled={reviewBusy}
+                    onClick={()=>{resetReview();setNotice('')}}>취소</button>}
+        </div>
+    </>}
+    <p role="status">{notice}</p>
+</section></div></section>:<>{page==='home'&&<><section className="hero"><div className="hero-copy"><span className="eyebrow">LOCAL STUDY CAFE GUIDE</span><h1>집중이 필요한 순간,<br/>나만의 공간<span>.</span></h1><p>아주대학교 주변의 숨은 개인 카페를 발견하세요.<br/>사람들의 경험을 바탕으로 나에게 맞는<br/>카공 공간을 찾아보세요.</p><button className="primary" onClick={()=>explore('전체')}>카페 둘러보기 →</button></div><div className="collage"><img className="hero-main" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-03.jpg" alt="카페 내부 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-02.jpg" alt="카페 공간 참고 이미지"/><img src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-01.jpg" alt="커피 참고 이미지"/><img className="shelf" src="https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-06.jpg" alt="카페 입구 참고 이미지"/></div></section><div className="homegrid"><div><section className="purpose-section"><h2>오늘, 어떤 카공 공간이 필요하신가요?</h2><div className="purpose-grid">{purposes.map((p,i)=><button key={p} onClick={()=>explore(p)}><Icon name={['book','laptop','group','coffee'][i]}/><strong>{p}</strong><small>{purposeNotes[i]}</small></button>)}</div></section><section className="magazine-section"><div className="sectionhead"><h2><Icon name="book"/> 카공 매거진</h2><button onClick={()=>go('magazine')}>더 많은 매거진 보기 →</button></div><p>아주대 주변, 카공하기 좋은 개인 카페 이야기</p><div className="collections">{edits.map((e,i)=><button key={e} onClick={()=>{setDuration(i===2?'3시간 이상':'전체');setQuery('');explore(i===2||i===3?'전체':purposes[i])}}><img src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${['03','02','04','06'][i]}.jpg`} alt=""/><span className="eyebrow">{['THE FOCUS EDIT','WORK & STUDY','LONG STAY','LOCAL PICK'][i]}</span><h3>{e}</h3><small>{['조용하고 집중하기 좋은 카페','노트북 작업하기 좋은 카페','장시간 머무르기 좋은 카페','아주대 주변 개인 카페'][i]}</small></button>)}</div></section></div><aside><section className="panel map-preview"><h2><Icon name="pin"/> 아주대 주변 카페 지도</h2><KakaoMap cafes={cafes} onSelect={open}/><button className="primary" onClick={()=>explore('전체')}>지도로 탐색하기 →</button></section><section className="panel"><h2>공간 정보</h2>{cafes[0]&&info(cafes[0])}<small>{cafes[0]?.name??'등록된 카페 없음'}</small></section></aside></div><section><span className="eyebrow">MOST LOVED</span><h2>인기 카페 TOP 5</h2>{cards(top)}</section></>}{page==='magazine'&&<section><span className="eyebrow">THE CAFE-IN MAGAZINE</span><h1>카공 매거진</h1><div className="collections">{edits.map((e,i)=><button key={e} onClick={()=>{setDuration(i===2?'3시간 이상':'전체');setQuery('');explore(i<2?purposes[i]:'전체')}}><img src={`https://mzaafcxdxgsuldqjdqdd.supabase.co/storage/v1/object/public/cafe-images/cafe-${['03','02','04','06'][i]}.jpg`} alt=""/><h3>{e}</h3><small>추천 카페 둘러보기 →</small></button>)}</div></section>}{page==='notifications'&&<section className="account-page account-narrow"><span className="eyebrow">YOUR UPDATES</span><h1>알림</h1><p>내가 제보한 공간의 새로운 소식을 확인하세요.</p>{!submissions.length&&<p className="account-empty">아직 제보 소식이 없어요.</p>}{submissions.map(s=><div className="account-row" key={s.id}><div><b>{s.name}</b><small>{s.address}</small></div><span className="status-tag">{statusLabel(s.status)}</span></div>)}</section>}{page==='explore'&&<section><span className="eyebrow">FIND YOUR SPACE</span><h1>나에게 맞는 공간.</h1>
 <div className="filters refined-filters">
   <div className="filter-heading">
     <span className="filter-caption">FIND YOUR PERFECT SPACE</span>

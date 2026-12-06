@@ -3,3 +3,218 @@
 /* Account and management pages */
 .account-page{max-width:1050px;margin:35px auto 70px;padding:clamp(20px,4vw,42px);background:#fffdf7;border:1px solid var(--line);border-radius:22px}.account-narrow{max-width:650px}.account-page h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.4px;margin:8px 0 12px}.account-page h2{font-size:21px;margin:16px 0}.account-page small{display:block;margin-top:5px}.account-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.account-row:last-child{border-bottom:0}.account-actions{display:flex;gap:8px;flex-wrap:wrap}.account-page button{border-radius:9px;padding:8px 14px;font-size:13px}.account-page .primary{color:white}.status-tag{display:inline-block;background:#e8eddf;color:#52613b;border-radius:20px;padding:5px 12px;font-size:12px;margin-top:5px}.profile-intro{display:flex;align-items:center;gap:15px;background:#edf0e4;padding:18px;border-radius:14px;margin:24px 0}.profile-avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#dce4ce}.profile-avatar svg{width:26px;height:26px}.profile-actions{margin-top:18px}.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.admin-stats>div{background:#edf0e4;border-radius:14px;padding:16px}.admin-stats strong{display:block;font-size:28px;margin-top:8px}.account-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;flex-wrap:wrap}.account-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.admin-form{background:#f3f3e9;border-radius:14px;padding:20px;margin:12px 0}.admin-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.admin-checks{display:flex;flex-wrap:wrap;gap:15px;margin:18px 0}.admin-checks label{display:flex;align-items:center;gap:6px}.admin-checks input{width:auto;margin:0}.account-empty{padding:30px 0;text-align:center}@media(max-width:600px){.admin-fields{grid-template-columns:1fr}.admin-stats{gap:6px}.admin-stats>div{padding:10px}.account-page{margin:20px auto 40px}}
 .auth-actions,.social-login{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.profile-page label{display:grid;gap:8px;margin:16px 0}.profile-page input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #d7dacb;border-radius:8px;background:#fff}.reset-link{display:block;margin:12px auto;color:#52613b}.social-login{border-top:1px solid #ddd;padding-top:18px}.location-picker{margin:16px 0}.location-picker .leaflet-container{border-radius:10px}.profile-page button{min-height:42px}@media(max-width:600px){.auth-actions,.social-login{grid-template-columns:1fr}.admin-fields{grid-template-columns:1fr!important}.account-row{flex-wrap:wrap}.account-actions{flex-wrap:wrap}}
+
+
+/* Cafe-in refined filters and submission */
+
+.refined-filters {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  background: #eeefe4;
+  border: 1px solid #e0e3d5;
+  border-radius: 18px;
+  margin: 24px 0 28px;
+}
+
+.filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filter-caption {
+  color: #78856a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.filter-reset {
+  border: 0;
+  padding: 3px 6px;
+  color: #78856a;
+  font-size: 12px;
+}
+
+.filter-reset:hover {
+  color: var(--olive);
+  text-decoration: underline;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.filter-label {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+  min-width: 65px;
+}
+
+.filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  border: 1px solid #d8ddce;
+  border-radius: 30px;
+  background: #faf9f4;
+  padding: 9px 17px;
+  color: #58654b;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: background .18s, border-color .18s;
+}
+
+.filter-chip:hover {
+  background: #dfe5d4;
+  border-color: #a8b498;
+}
+
+.filter-chip.is-active {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #fff;
+}
+
+.filter-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fffdf8;
+  border: 1px solid #d8ddce;
+  border-radius: 12px;
+  padding: 0 16px;
+}
+
+.filter-search svg {
+  width: 20px;
+  height: 20px;
+  color: #78856a;
+  flex-shrink: 0;
+}
+
+.filter-search input {
+  border: 0;
+  background: transparent;
+  padding: 13px 0;
+  min-width: 0;
+}
+
+.filter-search:focus-within {
+  border-color: #84956c;
+  box-shadow: 0 0 0 3px #84956c18;
+}
+
+.filter-search input:focus {
+  outline: none;
+}
+
+.refined-submit {
+  max-width: 650px;
+  padding: clamp(22px, 4vw, 38px);
+  border-radius: 22px;
+}
+
+.refined-submit h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  margin: 10px 0 12px;
+}
+
+.refined-submit .submit-intro {
+  color: #78816e;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+.refined-submit form {
+  gap: 20px;
+}
+
+.refined-submit label {
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.refined-submit input,
+.refined-submit textarea {
+  border: 1px solid #d8ddce;
+  border-radius: 11px;
+  padding: 14px 16px;
+  background: #fffdf8;
+  font-size: 14px;
+  font-weight: 400;
+  transition: border-color .18s;
+}
+
+.refined-submit input:focus,
+.refined-submit textarea:focus {
+  border-color: #84956c;
+  outline: none;
+  box-shadow: 0 0 0 3px #84956c18;
+}
+
+.refined-submit input::placeholder,
+.refined-submit textarea::placeholder,
+.filter-search input::placeholder {
+  color: #9a9e90;
+}
+
+.refined-submit textarea {
+  margin: 0;
+  min-height: 105px;
+  resize: vertical;
+}
+
+.submit-purpose .filter-label {
+  margin-bottom: 10px;
+}
+
+.submit-guide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #eeefe4;
+  color: #748064;
+  padding: 12px 15px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.refined-submit .submit-button {
+  width: 100%;
+  padding: 14px 20px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .refined-filters {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .filter-chip {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+
+  .refined-submit {
+    padding: 22px;
+  }
+}

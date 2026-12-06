@@ -263,7 +263,15 @@ return <><header><div className="utilities"><button aria-label="검색" onClick=
       placeholder="카페 이름, 위치로 검색"/>
   </div>
 </div>
-<h2>검색 결과 <small>{filtered.length}곳</small></h2><div className="explore">{cards(filtered,true)}<div className="mapwrap"><KakaoMap cafes={filtered} selected={selected} onSelect={c=>setSelected(c.id)}/><p>{selected?cafes.find(c=>c.id===selected)?.name:'카페를 선택해 보세요'}</p></div></div></section>}{page==='saved'&&<section><h1>좋아요한 카페</h1>{cards(cafes.filter(c=>liked.includes(c.id)))}</section>}
+<h2>검색 결과 <small>{filtered.length}곳</small></h2><div className="explore">{cards(
+    selected===null
+        ?filtered
+        :[
+            ...filtered.filter(c=>c.id===selected),
+            ...filtered.filter(c=>c.id!==selected)
+        ],
+    true
+)}<div className="mapwrap"><KakaoMap cafes={filtered} selected={selected} onSelect={c=>setSelected(c.id)}/><p>{selected?cafes.find(c=>c.id===selected)?.name:'카페를 선택해 보세요'}</p></div></div></section>}{page==='saved'&&<section><h1>좋아요한 카페</h1>{cards(cafes.filter(c=>liked.includes(c.id)))}</section>}
 {page==='submit'&&
 <section className="panel narrow refined-submit">
   <span className="eyebrow">SHARE YOUR SPACE</span>

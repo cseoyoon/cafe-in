@@ -3,7 +3,8 @@ const purposes=['혼자 공부','노트북 작업','팀플 및 스터디','독�
 function Photo({i}:{i:number}){return <div className="photo" style={{backgroundImage:`url(${photo(i)})`}}/>}function Icon({name}:{name:string}){const paths:Record<string,string>={search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',user:'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10 M3 22v-2a9 7 0 0 1 18 0v2Z',book:'M12 5v16 M2 3q5-2 10 2 5-4 10-2v16q-5-2-10 2-5-4-10-2Z',laptop:'M4 3h16v14H4z M4 17l-3 4h22l-3-4',group:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M5 21v-3a7 7 0 0 1 14 0v3 M3 5a3 3 0 0 0 0 6 M21 5a3 3 0 0 1 0 6 M1 19v-3 M23 19v-3',coffee:'M3 8h15v7a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z M18 9h2a3 3 0 0 1 0 6h-2 M7 5V1 M12 5V1',wifi:'M2 8q10-10 20 0 M5 12q7-7 14 0 M8 16q4-4 8 0 M12 20h.1',plug:'M8 2v6 M16 2v6 M5 8h14v3a7 7 0 0 1-7 7v4',sound:'M3 9h4l5-5v16l-5-5H3z M16 8q5 4 0 8 M19 4q8 8 0 16',clock:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 6v6l4 2',pin:'M12 22S4 13 4 9a8 8 0 0 1 16 0c0 4-8 13-8 13Z M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};return <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]||paths.coffee}/></svg>}
 function Radar({values}:{values:number[]}){const point=(i:number,v:number)=>`${160+Math.sin(i*2*Math.PI/5)*85*v/5},${125-Math.cos(i*2*Math.PI/5)*85*v/5}`;return <svg viewBox="0 0 320 260" className="radar" role="img" aria-label="카공 적합도 차트">{[1,2,3,4,5].map(v=><polygon key={v} points={axes.map((_,i)=>point(i,v)).join(' ')} fill="none" stroke="#cdd1bf"/>)}{axes.map((_,i)=><line key={i} x1="160" y1="125" x2={point(i,5).split(',')[0]} y2={point(i,5).split(',')[1]} stroke="#cdd1bf"/>)}{values.every(v=>v>0)&&<polygon points={values.map((v,i)=>point(i,v)).join(' ')} fill="#a5b28a" fillOpacity=".45" stroke="#52643e" strokeWidth="2"/>}{values.map((v,i)=>v>0&&<circle key={i} cx={point(i,v).split(',')[0]} cy={point(i,v).split(',')[1]} r="4" fill="#52643e"/>)}{axes.map((p,i)=><text key={p} x={[160,270,240,80,50][i]} y={[20,92,215,215,92][i]} textAnchor="middle" fontSize="12" fill="currentColor">{p}<tspan x={[160,270,240,80,50][i]} dy="16">{values[i]?values[i].toFixed(1):'—'}</tspan></text>)}</svg>}
 function translateError(s:string){return ({'Invalid login credentials':'이메일 또는 비밀번호를 확인해 주세요.','email rate limit exceeded':'이메일 발송 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.','Email not confirmed':'이메일 인증을 완료해 주세요.','User already registered':'이미 가입된 이메일입니다.'} as Record<string,string>)[s]??s;}
-export default function App(){const [cafes,setCafes]=useState<Cafe[]>(configured?[]:demoCafes);const [profile,setProfile]=useState<any>(null);const [recover,setRecover]=useState(false);const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [nickname,setNickname]=useState('');const [page,setPage]=useState('home');const [purpose,setPurpose]=useState('전체');const [duration,setDuration]=useState('전체');const [query,setQuery]=useState('');const [liked,setLiked]=useStored<number[]>('cafe-in.likes',[]);const [submissions,setSubmissions]=useStored<Submission[]>('cafe-in.submissions',[]);const [reviews,setReviews]=useStored<Record<number,Review>>('cafe-in.reviews.olive.v1',{});const [detail,setDetail]=useState<Cafe|null>(null);const [selected,setSelected]=useState<number|null>(null);const [editingReview,setEditingReview]=useState(false);
+export default function App(){const [cafes,setCafes]=useState<Cafe[]>(configured?[]:demoCafes);const [profile,setProfile]=useState<any>(null);const [recover,setRecover]=useState(false);const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [nickname,setNickname]=useState('');const [page,setPage]=useState('home');
+const [myTab,setMyTab]=useState('profile');const [purpose,setPurpose]=useState('전체');const [duration,setDuration]=useState('전체');const [query,setQuery]=useState('');const [liked,setLiked]=useStored<number[]>('cafe-in.likes',[]);const [submissions,setSubmissions]=useStored<Submission[]>('cafe-in.submissions',[]);const [reviews,setReviews]=useStored<Record<number,Review>>('cafe-in.reviews.olive.v1',{});const [detail,setDetail]=useState<Cafe|null>(null);const [selected,setSelected]=useState<number|null>(null);const [editingReview,setEditingReview]=useState(false);
 const [reviewBusy,setReviewBusy]=useState(false);
 const [scores,setScores]=useState([0,0,0,0,0]);const [tags,setTags]=useState<string[]>([]);const [comment,setComment]=useState('');const [notice,setNotice]=useState('');const [form,setForm]=useState({name:'',address:'',category:'혼자 공부',description:''});const refresh=async()=>{if(!configured)return;setCafes(await api('/cafes'));};const loadUser=async()=>{try{const p=await api('/auth/me');setProfile(p);setNickname(p.name);const m=await api('/me');setLiked(m.likes);setReviews(m.reviews);setSubmissions(m.submissions);}catch{setProfile(null);setLiked([]);setReviews({});setSubmissions([]);}};useEffect(()=>{if(!supabase)return;refresh().catch(e=>setNotice(e.message));const {data}=supabase.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){setRecover(true);setPage('login');}setTimeout(()=>{void loadUser()},0)});return ()=>data.subscription.unsubscribe();},[]);const perform=async(f:()=>Promise<void>)=>{try{await f()}catch(e){setNotice(translateError(e instanceof Error?e.message:String(e)))}};const go=(p:string)=>{setPage(p);if(p==='notifications'&&configured&&profile)void loadUser();setDetail(null);setNotice('');window.scrollTo(0,0)};const resetReview=()=>{
     setScores([0,0,0,0,0]);
@@ -93,7 +94,7 @@ const cards=(items:Cafe[],map=false)=>items.length?<div className={map?'cards ma
     <span aria-hidden="true">↗</span>
     </button>}</div></article>)}</div>:<p>조건에 맞는 카페가 없어요.</p>;
 function submit(e:FormEvent){e.preventDefault();if(!form.name.trim()||!form.address.trim()||!form.description.trim())return;if(configured){if(!profile){go('login');return;}void perform(async()=>{await api('/submissions','POST',form);await loadUser();setNotice('제보가 등록되었습니다.');});return;}setSubmissions(old=>[...old,{...form,id:crypto.randomUUID(),status:'pending'}]);setForm({name:'',address:'',category:'혼자 공부',description:''});setNotice('제보가 이 브라우저에 저장되었습니다.');}
-return <><header><div className="utilities"><button aria-label="검색" onClick={()=>explore('전체')}><Icon name="search"/></button><button aria-label="알림" onClick={()=>go('notifications')}><Icon name="bell"/></button><button aria-label="로그인" onClick={()=>go('login')}><Icon name="user"/></button></div><button className="logo" onClick={()=>go('home')}>Cafe-in.</button><div className="brandline">AJOU UNIVERSITY LOCAL STUDY CAFE</div><nav>{[['home','홈'],['explore','카페 찾기'],['magazine','매거진'],['submit','카페 제보']].map(([p,label])=><button key={p} className={page===p?'active':''} onClick={()=>go(p)}>{label}</button>)}</nav><button className="savedlink" onClick={()=>go('saved')} aria-label="좋아요한 카페">♡</button></header><main><div className="demo">VOL. 01 / AJOU · {configured?'서버 연결 모드 · 등록 정보 및 참고 사진':'개발용 미리보기 · 가상 카페, 예시 위치 및 참고 사진'}</div>{detail?<section><button onClick={()=>{setDetail(null);setNotice('')}}>← 목록으로</button><div className="detailhero"><div className="photo" style={{position:"relative",overflow:"hidden"}}>{(detail as Cafe & {image_url?:string}).image_url?<img src={(detail as Cafe & {image_url?:string}).image_url} alt="AI 생성 참고 이미지" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span>☕ 사진 준비 중</span>}<small style={{position:"absolute",bottom:6,right:6,background:"#fff",padding:"3px 6px"}}>AI 참고 이미지</small></div><div><span className="eyebrow">SPACE NOTES / 0{detail.id}</span><h1>{detail.name}</h1><p>{detail.address}</p><p>{detail.description}</p>
+return <><header><div className="utilities"><button aria-label="검색" onClick={()=>explore('전체')}><Icon name="search"/></button><button aria-label="알림" onClick={()=>go('notifications')}><Icon name="bell"/></button><button aria-label="마이페이지" onClick={()=>{setMyTab('profile');go('login')}}><Icon name="user"/></button></div><button className="logo" onClick={()=>go('home')}>Cafe-in.</button><div className="brandline">AJOU UNIVERSITY LOCAL STUDY CAFE</div><nav>{[['home','홈'],['explore','카페 찾기'],['magazine','매거진'],['submit','카페 제보']].map(([p,label])=><button key={p} className={page===p?'active':''} onClick={()=>go(p)}>{label}</button>)}</nav></header><main><div className="demo">VOL. 01 / AJOU · {configured?'서버 연결 모드 · 등록 정보 및 참고 사진':'개발용 미리보기 · 가상 카페, 예시 위치 및 참고 사진'}</div>{detail?<section><button onClick={()=>{setDetail(null);setNotice('')}}>← 목록으로</button><div className="detailhero"><div className="photo" style={{position:"relative",overflow:"hidden"}}>{(detail as Cafe & {image_url?:string}).image_url?<img src={(detail as Cafe & {image_url?:string}).image_url} alt="AI 생성 참고 이미지" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span>☕ 사진 준비 중</span>}<small style={{position:"absolute",bottom:6,right:6,background:"#fff",padding:"3px 6px"}}>AI 참고 이미지</small></div><div><span className="eyebrow">SPACE NOTES / 0{detail.id}</span><h1>{detail.name}</h1><p>{detail.address}</p><p>{detail.description}</p>
     <div className="recommendation-tags">
       {(detail.purposes?.length?detail.purposes:[detail.category]).map(p=>
         <span key={p}>{p}</span>
@@ -323,4 +324,128 @@ return <><header><div className="utilities"><button aria-label="검색" onClick=
     <p key={s.id}>{s.name} · {s.status}</p>
   )}
 </section>}
-{page==='login'&&<section className="account-page account-narrow profile-page"><span className="eyebrow">MY CAFE-IN</span><h1>{recover?'새 비밀번호 설정':profile?'내 프로필':'로그인'}</h1>{!configured?<p>환경변수를 설정하면 로그인할 수 있어요.</p>:recover?<form onSubmit={e=>{e.preventDefault();void perform(async()=>{const {error}=await supabase!.auth.updateUser({password});if(error)throw error;setRecover(false);setPassword('');setNotice('비밀번호가 변경되었습니다.')})}}><label>새 비밀번호<input required minLength={6} type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary">비밀번호 변경</button></form>:profile?<><div className="profile-intro"><div className="profile-avatar"><Icon name="user"/></div><div><b>{profile.name}</b><small>{profile.role==='admin'?'관리자':'카페인 회원'}</small></div></div><label>닉네임<input value={nickname} onChange={e=>setNickname(e.target.value)}/></label><div className="account-actions profile-actions"><button className="primary" onClick={()=>perform(async()=>{await api('/users/profile','PUT',{name:nickname});await loadUser();setNotice('저장 완료')})}>프로필 저장</button><button onClick={()=>go('saved')}>좋아요한 카페</button>{profile.role==='admin'&&<button onClick={()=>go('admin')}>관리자 페이지</button>}<button onClick={()=>perform(async()=>{await supabase!.auth.signOut();go('home')})}>로그아웃</button></div></>:<><label>이메일<input type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>비밀번호<input type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label><div className="auth-actions">{['로그인','회원가입'].map((t,i)=><button className={i?'':'primary'} key={t} onClick={()=>perform(async()=>{const r=await (i?supabase!.auth.signUp({email,password}):supabase!.auth.signInWithPassword({email,password}));if(r.error)throw r.error;setNotice(i?'가입 요청 완료. 이메일을 확인하세요.':'로그인 완료')})}>{t}</button>)}</div><button className="reset-link" onClick={()=>perform(async()=>{if(!email.trim())throw new Error('이메일을 먼저 입력해 주세요.');const {error}=await supabase!.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/auth/callback'});if(error)throw error;setNotice('재설정 이메일을 요청했습니다.')})}>비밀번호를 잊으셨나요?</button><div className="social-login">{['google','naver'].map(p=><button key={p} onClick={()=>perform(async()=>{const {error}=await supabase!.auth.signInWithOAuth({provider:(p==='naver'?'custom:naver':'google') as any,options:{redirectTo:window.location.origin+'/auth/callback'}});if(error)throw error})}>{p==='google'?'Google':'네이버'} 로그인</button>)}</div></>}<p role="status">{notice}</p></section>}{page==='admin'&&profile?.role==='admin'&&<Admin cafes={cafes} refresh={refresh}/>}</>}</main><footer>Cafe-in. / YOUR LOCAL STUDY SPOT <span>실전 웹서비스 개발 프로젝트</span></footer></>}
+{page==='login'&&<section className={profile&&!recover?"account-page profile-page mypage":"account-page account-narrow profile-page"}><span className="eyebrow">MY CAFE-IN</span><h1>{recover?'새 비밀번호 설정':profile?'마이페이지.':'로그인'}</h1>{!configured?<p>환경변수를 설정하면 로그인할 수 있어요.</p>:recover?<form onSubmit={e=>{e.preventDefault();void perform(async()=>{const {error}=await supabase!.auth.updateUser({password});if(error)throw error;setRecover(false);setPassword('');setNotice('비밀번호가 변경되었습니다.')})}}><label>새 비밀번호<input required minLength={6} type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary">비밀번호 변경</button></form>:profile?<><div className="profile-intro"><div className="profile-avatar"><Icon name="user"/></div><div><b>{profile.name}</b><small>{profile.role==='admin'?'관리자':'카페인 회원'}</small></div></div>
+<div className="mypage-tabs" aria-label="마이페이지 메뉴">
+    {[
+        ['profile','내 프로필'],
+        ['likes',`좋아요한 카페 ${liked.length}`],
+        ['reviews',`작성한 후기 ${Object.keys(reviews).length}`]
+    ].map(([id,label])=>
+        <button key={id}
+            aria-pressed={myTab===id}
+            className={myTab===id?'is-active':''}
+            onClick={()=>{setMyTab(id);setNotice('')}}>
+            {label}
+        </button>
+    )}
+</div>
+
+{myTab==='profile'&&
+    <div className="mypage-profile">
+        <h2>내 프로필</h2>
+        <label>닉네임
+            <input value={nickname}
+                onChange={e=>setNickname(e.target.value)}/>
+        </label>
+        <div className="account-actions profile-actions">
+            <button className="primary"
+                onClick={()=>perform(async()=>{
+                    await api('/users/profile','PUT',{name:nickname});
+                    await loadUser();
+                    await refresh();
+                    setNotice('저장 완료');
+                })}>프로필 저장</button>
+
+            {profile.role==='admin'&&
+                <button onClick={()=>go('admin')}>관리자 페이지</button>}
+
+            <button onClick={()=>perform(async()=>{
+                const {error}=await supabase!.auth.signOut();
+                if(error)throw error;
+                setProfile(null);
+                setLiked([]);
+                setReviews({});
+                setSubmissions([]);
+                setMyTab('profile');
+                go('home');
+            })}>로그아웃</button>
+        </div>
+    </div>
+}
+
+{myTab==='likes'&&
+    <div className="mypage-content">
+        <h2>좋아요한 카페</h2>
+        <p>마음에 들었던 공간을 다시 찾아보세요.</p>
+        {liked.length
+            ?cards(cafes.filter(c=>liked.includes(c.id)))
+            :<div className="mypage-empty">
+                <span>♡</span>
+                <h3>아직 좋아요한 카페가 없어요.</h3>
+                <button className="primary"
+                    onClick={()=>explore('전체')}>카페 둘러보기</button>
+            </div>}
+    </div>
+}
+
+{myTab==='reviews'&&
+    <div className="mypage-content">
+        <h2>내가 작성한 후기</h2>
+        <p>방문했던 공간과 나의 경험을 모아보세요.</p>
+
+        {!Object.keys(reviews).length&&
+            <div className="mypage-empty">
+                <Icon name="book"/>
+                <h3>아직 작성한 후기가 없어요.</h3>
+                <button className="primary"
+                    onClick={()=>explore('전체')}>카페 둘러보기</button>
+            </div>}
+
+        <div className="my-review-list">
+            {cafes.filter(c=>reviews[c.id]).map(c=>{
+                const r=reviews[c.id];
+                return <article className="my-review-card" key={c.id}>
+                    <div className="my-review-heading">
+                        <div>
+                            <span className="eyebrow">MY SPACE REVIEW</span>
+                            <h3>{c.name}</h3>
+                            <small>{c.address}</small>
+                        </div>
+                        <button onClick={()=>open(c)}>상세 보기 ↗</button>
+                    </div>
+
+                    <div className="my-review-scores">
+                        {axes.map((axis,i)=>
+                            <div key={axis}>
+                                <small>{axis}</small>
+                                <strong>{r.scores[i]>0?`★ ${r.scores[i]}`:'미평가'}</strong>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="review-tags">
+                        {r.tags.map(t=><span key={t}>#{t}</span>)}
+                    </div>
+
+                    {r.comment
+                        ?<p className="my-review-comment">{r.comment}</p>
+                        :<p className="review-muted">작성한 한줄평 없음</p>}
+
+                    <div className="review-actions">
+                        <button className="primary"
+                            disabled={reviewBusy}
+                            onClick={()=>{open(c);editReview(r)}}>
+                            후기 수정
+                        </button>
+                        <button className="review-secondary"
+                            disabled={reviewBusy}
+                            onClick={()=>void deleteReview(c.id)}>
+                            후기 삭제
+                        </button>
+                    </div>
+                </article>
+            })}
+        </div>
+    </div>
+}
+</>:<><label>이메일<input type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>비밀번호<input type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label><div className="auth-actions">{['로그인','회원가입'].map((t,i)=><button className={i?'':'primary'} key={t} onClick={()=>perform(async()=>{const r=await (i?supabase!.auth.signUp({email,password}):supabase!.auth.signInWithPassword({email,password}));if(r.error)throw r.error;setNotice(i?'가입 요청 완료. 이메일을 확인하세요.':'로그인 완료')})}>{t}</button>)}</div><button className="reset-link" onClick={()=>perform(async()=>{if(!email.trim())throw new Error('이메일을 먼저 입력해 주세요.');const {error}=await supabase!.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/auth/callback'});if(error)throw error;setNotice('재설정 이메일을 요청했습니다.')})}>비밀번호를 잊으셨나요?</button><div className="social-login">{['google','naver'].map(p=><button key={p} onClick={()=>perform(async()=>{const {error}=await supabase!.auth.signInWithOAuth({provider:(p==='naver'?'custom:naver':'google') as any,options:{redirectTo:window.location.origin+'/auth/callback'}});if(error)throw error})}>{p==='google'?'Google':'네이버'} 로그인</button>)}</div></>}<p role="status">{notice}</p></section>}{page==='admin'&&profile?.role==='admin'&&<Admin cafes={cafes} refresh={refresh}/>}</>}</main><footer>Cafe-in. / YOUR LOCAL STUDY SPOT <span>실전 웹서비스 개발 프로젝트</span></footer></>}

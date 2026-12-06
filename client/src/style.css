@@ -805,3 +805,58 @@ header .utilities button:hover {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Editorial finishing touches */
+.ai-image-note {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: rgba(250, 249, 241, .94);
+    color: #596748;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -.2px;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+}
+
+.ai-image-note::before {
+    content: "✧";
+    font-size: 12px;
+}
+
+button.editorial-back,
+button.magazine-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    padding: 9px 16px;
+    margin-bottom: 22px;
+    border: 1px solid #cbd2bf;
+    border-radius: 30px;
+    background: #f8f7f0;
+    color: #596748;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+
+button.editorial-back:hover,
+button.magazine-back:hover {
+    background: #e6ebdc;
+    border-color: #a4b094;
+}
+
+button.editorial-back span {
+    font-size: 17px;
+    line-height: 1;
+}
